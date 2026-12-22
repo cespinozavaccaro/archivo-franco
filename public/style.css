@@ -77,7 +77,7 @@ html, body {
 #cam-debug {
   position: fixed;
   left: 14px;
-  bottom: 44px;            /* deja ver la barra de progreso, que va abajo del todo */
+  bottom: 14px;
   z-index: 90;
   background: rgba(0, 0, 0, 0.82);
   border: 1px solid #4a4a4a;
@@ -208,23 +208,34 @@ html, body {
   background: var(--negro);
 }
 
-/* Barra de progreso del elemento en curso.
-   Abajo del todo, a todo el ancho. Pista blanca; se rellena en negro de
-   izquierda a derecha según avanza el tiempo (lo mueve app.js). */
+/* Barras de progreso estilo "stories" de Instagram.
+   Arriba del todo, una barrita por elemento de la secuencia (las crea
+   app.js). Las ya vistas van llenas, la del elemento en curso se va
+   rellenando de izquierda a derecha y las que faltan quedan translúcidas. */
 .barra-progreso {
-  --barra-progreso-alto: 24px;   /* grosor de la barra */
+  --barra-progreso-alto: 8px;    /* grosor de cada barrita */
+  --barra-progreso-hueco: 8px;   /* separación entre barritas */
+  --barra-progreso-margen: 28px; /* distancia a los bordes de la pantalla */
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--barra-progreso-alto);
-  background: var(--blanco);
+  top: var(--barra-progreso-margen);
+  left: var(--barra-progreso-margen);
+  right: var(--barra-progreso-margen);
+  display: flex;
+  gap: var(--barra-progreso-hueco);
   z-index: 5;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); /* se lee sobre fondos claros */
+}
+.barra-progreso-seg {
+  flex: 1;
+  height: var(--barra-progreso-alto);
+  border-radius: calc(var(--barra-progreso-alto) / 2);
+  background: rgba(255, 255, 255, 0.38);
+  overflow: hidden;
 }
 .barra-progreso-relleno {
   height: 100%;
   width: 0;
-  background: var(--negro);
+  background: var(--blanco);
 }
 
 /* =========================================================================
@@ -233,7 +244,7 @@ html, body {
 #dev {
   position: absolute;
   right: 20px;
-  bottom: 44px;            /* deja ver la barra de progreso, que va abajo del todo */
+  bottom: 20px;
   z-index: 50;
   display: flex;
   flex-wrap: wrap;

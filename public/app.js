@@ -83,23 +83,39 @@
      --------------------------------------------------------------------- */
   var video = $('#video-secuencia');
   var imgSec = $('#img-secuencia');
-  var barraFill = $('.barra-progreso-relleno');
+  var barra = $('.barra-progreso');
+  var barraFill = null;      // relleno de la barrita del elemento en curso
 
   var secuencia = [];        // elementos del expediente en curso
   var secIdx = 0;            // elemento que se está reproduciendo
   var expedienteActual = ''; // id del expediente que se está viendo ('' = ninguno)
 
-  /* ---- Barra de progreso del elemento en curso -----------------------
-     Imágenes: por tiempo (MS_IMAGEN). Vídeos: por currentTime/duration,
-     así se ajusta sola a la duración real de cada vídeo. */
+  /* ---- Barras de progreso estilo "stories" ---------------------------
+     Una barrita por elemento de la secuencia. Las anteriores al elemento en
+     curso van llenas y las siguientes vacías; la del elemento en curso se
+     rellena: imágenes por tiempo (MS_IMAGEN), vídeos por
+     currentTime/duration, así se ajusta sola a la duración real. */
   var progRAF = 0;
   var progModo = '';   // 'imagen' | 'video'
   var progT0 = 0;
 
+  function crearBarras(n) {
+    barra.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var seg = document.createElement('div');
+      seg.className = 'barra-progreso-seg';
+      seg.innerHTML = '<div class="barra-progreso-relleno"></div>';
+      barra.appendChild(seg);
+    }
+  }
   function iniciarProgreso(modo) {
     progModo = modo;
     progT0 = performance.now();
-    barraFill.style.width = '0';
+    var rellenos = barra.querySelectorAll('.barra-progreso-relleno');
+    for (var i = 0; i < rellenos.length; i++) {
+      rellenos[i].style.width = i < secIdx ? '100%' : '0';
+    }
+    barraFill = rellenos[secIdx] || null;
     cancelAnimationFrame(progRAF);
     progRAF = requestAnimationFrame(tickProgreso);
   }
@@ -113,12 +129,13 @@
       p = (d && isFinite(d) && d > 0) ? (video.currentTime / d) : 0;
     }
     if (p < 0) p = 0; else if (p > 1) p = 1;
-    barraFill.style.width = (p * 100).toFixed(2) + '%';
+    if (barraFill) barraFill.style.width = (p * 100).toFixed(2) + '%';
   }
   function pararProgreso() {
     cancelAnimationFrame(progRAF);
     progRAF = 0;
-    barraFill.style.width = '0';
+    barraFill = null;
+    barra.innerHTML = '';
   }
 
   function abrirExpediente(id) {
@@ -139,6 +156,7 @@
       : (exp.video ? [{ tipo: 'video', src: exp.video }] : []);
     secIdx = 0;
     expedienteActual = exp.id;
+    crearBarras(secuencia.length);
 
     mostrar('EXPEDIENTE');
     reproducirElemento();
